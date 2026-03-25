@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Año nuevo, vida nueva! - Ejercicio de Pasados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-active {
+            border-bottom: 3px solid #4f46e5;
+            color: #4f46e5;
+            background-color: #f5f3ff;
+        }
+        input:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+        .correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5;
+        }
+        .incorrect {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800 p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Encabezado -->
+        <header class="bg-indigo-600 p-6 text-white text-center">
+            <h1 class="text-3xl font-bold mb-2">¡Año nuevo, vida nueva!</h1>
+            <p class="opacity-90 italic">Nivel A2/B1: Perfecto, Imperfecto e Indefinido</p>
+        </header>
+
+        <!-- Navegación de Pestañas -->
+        <nav class="flex border-b text-center">
+            <button onclick="switchTab('perfecto')" id="btn-perfecto" class="flex-1 py-4 font-semibold transition-colors tab-active">
+                1. Pretérito Perfecto
+            </button>
+            <button onclick="switchTab('contraste')" id="btn-contraste" class="flex-1 py-4 font-semibold transition-colors text-slate-500 hover:bg-slate-50">
+                2. Imperfecto vs Indefinido
+            </button>
+        </nav>
+
+        <div class="p-6 md:p-10">
+            <!-- SECCIÓN 1: PERFECTO -->
+            <section id="section-perfecto">
+                <div class="mb-6 flex items-start gap-3 bg-blue-50 p-4 rounded-lg text-blue-800 border border-blue-100">
+                    <span class="text-xl">ℹ️</span>
+                    <p>Chema hace un balance del año. Completa sus propósitos usando el <strong>Pretérito Perfecto</strong> (p.ej: <em>he estudiado</em>).</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="grid-perfecto">
+                    <!-- Las preguntas se generan con JS -->
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: CONTRASTE -->
+            <section id="section-contraste" class="hidden">
+                <div class="mb-6 flex items-start gap-3 bg-amber-50 p-4 rounded-lg text-amber-800 border border-amber-100">
+                    <span class="text-xl">ℹ️</span>
+                    <p>Compara la rutina pasada de Chema (<strong>Imperfecto</strong>) con lo que hizo ayer (<strong>Indefinido</strong>).</p>
+                </div>
+
+                <div class="space-y-8" id="list-contraste">
+                    <!-- Las preguntas se generan con JS -->
+                </div>
+            </section>
+
+            <!-- Controles y Puntuación -->
+            <div class="mt-10 flex flex-col md:flex-row items-center justify-between gap-6 border-t pt-8">
+                <div class="flex gap-4">
+                    <button onclick="checkAnswers()" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-all shadow-lg hover:shadow-indigo-200 active:scale-95">
+                        Comprobar soluciones
+                    </button>
+                    <button onclick="resetExercise()" class="flex items-center gap-2 text-slate-500 hover:text-indigo-600 px-4 py-2 font-medium transition-colors">
+                        <span>🔄</span> Reiniciar
+                    </button>
+                </div>
+
+                <div id="score-container" class="hidden items-center gap-3 bg-indigo-50 px-6 py-3 rounded-full border border-indigo-100">
+                    <span class="text-xl">🏆</span>
+                    <span id="score-text" class="font-bold text-indigo-900 text-lg"></span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bg-slate-100 p-4 text-center text-xs text-slate-400 border-t">
+            Material pedagógico basado en AIL Madrid &copy; 2025
+        </footer>
+    </div>
+
+    <script>
+        let currentTab = 'perfecto';
+
+        const perfectoData = [
+            { id: 'p1', label: 'Enero (mates)', verb: 'estudiar', helper: 'mucho', correct: 'he estudiado' },
+            { id: 'p2', label: 'Febrero (medio ambiente)', verb: 'reciclar', helper: 'todo el vidrio', correct: 'he reciclado' },
+            { id: 'p3', label: 'Marzo (inglés)', verb: 'ir', helper: 'a clases particulares', correct: 'he ido' },
+            { id: 'p4', label: 'Abril (ahorrar)', verb: 'ahorrar', helper: 'cada mes', correct: 'he ahorrado' },
+            { id: 'p5', label: 'Mayo (sueño)', verb: 'dejar', helper: 'el café', correct: 'he dejado' },
+            { id: 'p6', label: 'Junio (baile)', verb: 'apuntarse', helper: 'a una academia', correct: 'me he apuntado' },
+            { id: 'p7', label: 'Julio (comida)', verb: 'comer', helper: 'solo fruta', correct: 'he comido' },
+            { id: 'p8', label: 'Agosto (peso)', verb: 'hacer', helper: 'menos deporte', correct: 'he hecho' },
+            { id: 'p9', label: 'Septiembre (móvil)', verb: 'apagar', helper: 'el móvil de noche', correct: 'he apagado' },
+            { id: 'p10', label: 'Octubre (social)', verb: 'conocer', helper: 'a gente nueva', correct: 'he conocido' },
+            { id: 'p11', label: 'Noviembre (belleza)', verb: 'ir', helper: 'al peluquero', correct: 'he ido' },
+            { id: 'p12', label: 'Diciembre (Insta)', verb: 'subir', helper: 'muchas fotos', correct: 'he subido' }
+        ];
+
+        const contrasteData = [
+            { id: 'c1', ctx: 'Fumar', b: 'Antes {input} mucho.', y: 'Pero ayer no {input} nada.', vB: 'fumar', vY: 'fumar', cB: 'fumaba', cY: 'fumé' },
+            { id: 'c2', ctx: 'Gimnasio', b: 'Antes nunca {input} al gimnasio.', y: 'Pero ayer {input} dos horas.', vB: 'ir', vY: 'entrenar', cB: 'iba', cY: 'entrené' },
+            { id: 'c3', ctx: 'Comida', b: 'Antes siempre {input} comida rápida.', y: 'Pero ayer {input} una ensalada.', vB: 'comer', vY: 'preparar', cB: 'comía', cY: 'preparé' },
+            { id: 'c4', ctx: 'Lectura', b: 'Antes no {input} nunca.', y: 'Pero ayer {input} 20 páginas.', vB: 'leer', vY: 'leer', cB: 'leía', cY: 'leí' },
+            { id: 'c5', ctx: 'Madrugar', b: 'Antes {input} a las 10:00.', y: 'Pero ayer me {input} a las 7:00.', vB: 'levantarse', vY: 'levantarse', cB: 'me levantaba', cY: 'levanté' }
+        ];
+
+        function init() {
+            // Generar Perfecto
+            const gridP = document.getElementById('grid-perfecto');
+            perfectoData.forEach(q => {
+                gridP.innerHTML += `
+                    <div class="flex flex-col gap-2 p-3 border rounded-lg hover:border-indigo-200 transition-colors">
+                        <span class="text-xs font-bold text-indigo-500 uppercase">${q.label}</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="italic text-sm">"Este año</span>
+                            <input type="text" id="${q.id}" placeholder="${q.verb}" class="border-b-2 border-slate-300 w-32 text-center py-1 outline-none">
+                            <span class="text-sm">${q.helper}."</span>
+                            <span id="solution-${q.id}" class="hidden text-xs text-red-600 font-bold block w-full mt-1">Solución: ${q.correct}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Generar Contraste
+            const listC = document.getElementById('list-contraste');
+            contrasteData.forEach(q => {
+                const bHtml = q.b.replace('{input}', `<input type="text" id="${q.id}-imp" placeholder="${q.vB}" class="border-b-2 border-slate-300 w-28 text-center py-1 outline-none">`);
+                const yHtml = q.y.replace('{input}', `<input type="text" id="${q.id}-ind" placeholder="${q.vY}" class="border-b-2 border-slate-300 w-28 text-center py-1 outline-none">`);
+                
+                listC.innerHTML += `
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-slate-700 mb-3 border-b pb-1 text-indigo-600">${q.ctx}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <p class="text-sm">${bHtml}</p>
+                                <span id="solution-${q.id}-imp" class="hidden text-xs text-red-600 font-bold mt-1">Solución: ${q.cB}</span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-indigo-800">${yHtml}</p>
+                                <span id="solution-${q.id}-ind" class="hidden text-xs text-red-600 font-bold mt-1">Solución: ${q.cY}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('section-perfecto').classList.toggle('hidden', tab !== 'perfecto');
+            document.getElementById('section-contraste').classList.toggle('hidden', tab !== 'contraste');
+            document.getElementById('btn-perfecto').className = `flex-1 py-4 font-semibold transition-colors ${tab === 'perfecto' ? 'tab-active' : 'text-slate-500 hover:bg-slate-50'}`;
+            document.getElementById('btn-contraste').className = `flex-1 py-4 font-semibold transition-colors ${tab === 'contraste' ? 'tab-active' : 'text-slate-500 hover:bg-slate-50'}`;
+            resetExercise();
+        }
+
+        function checkAnswers() {
+            let correctCount = 0;
+            let total = 0;
+
+            if (currentTab === 'perfecto') {
+                total = perfectoData.length;
+                perfectoData.forEach(q => {
+                    const input = document.getElementById(q.id);
+                    const solutionSpan = document.getElementById(`solution-${q.id}`);
+                    if (input.value.trim().toLowerCase() === q.correct.toLowerCase()) {
+                        input.className = "border-b-2 w-32 text-center py-1 correct";
+                        solutionSpan.classList.add('hidden');
+                        correctCount++;
+                    } else {
+                        input.className = "border-b-2 w-32 text-center py-1 incorrect";
+                        solutionSpan.classList.remove('hidden');
+                    }
+                });
+            } else {
+                total = contrasteData.length * 2;
+                contrasteData.forEach(q => {
+                    const impInp = document.getElementById(`${q.id}-imp`);
+                    const indInp = document.getElementById(`${q.id}-ind`);
+                    const impSol = document.getElementById(`solution-${q.id}-imp`);
+                    const indSol = document.getElementById(`solution-${q.id}-ind`);
+
+                    if (impInp.value.trim().toLowerCase() === q.cB.toLowerCase()) {
+                        impInp.className = "border-b-2 w-28 text-center py-1 correct";
+                        impSol.classList.add('hidden');
+                        correctCount++;
+                    } else {
+                        impInp.className = "border-b-2 w-28 text-center py-1 incorrect";
+                        impSol.classList.remove('hidden');
+                    }
+
+                    if (indInp.value.trim().toLowerCase() === q.cY.toLowerCase()) {
+                        indInp.className = "border-b-2 w-28 text-center py-1 correct";
+                        indSol.classList.add('hidden');
+                        correctCount++;
+                    } else {
+                        indInp.className = "border-b-2 w-28 text-center py-1 incorrect";
+                        indSol.classList.remove('hidden');
+                    }
+                });
+            }
+
+            document.getElementById('score-container').classList.remove('hidden');
+            document.getElementById('score-container').classList.add('flex');
+            document.getElementById('score-text').innerText = `${correctCount} / ${total}`;
+        }
+
+        function resetExercise() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.value = "";
+                input.className = "border-b-2 border-slate-300 w-32 text-center py-1 outline-none";
+                if (input.id.includes('-imp') || input.id.includes('-ind')) {
+                    input.className = "border-b-2 border-slate-300 w-28 text-center py-1 outline-none";
+                }
+            });
+            const solutions = document.querySelectorAll('[id^="solution-"]');
+            solutions.forEach(s => s.classList.add('hidden'));
+            document.getElementById('score-container').classList.add('hidden');
+            document.getElementById('score-container').classList.remove('flex');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
